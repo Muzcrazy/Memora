@@ -7,6 +7,7 @@ block_cipher = None
 BACKEND_DIR = Path(SPECPATH).resolve()
 ROOT_DIR = BACKEND_DIR.parent
 FRONTEND_DIST = ROOT_DIR / "frontend" / "dist"
+VERSION_FILE = BACKEND_DIR / "VERSION"
 
 datas = [
     (str(BACKEND_DIR / "alembic"), "alembic"),
@@ -14,6 +15,8 @@ datas = [
 ]
 if FRONTEND_DIST.exists():
     datas.append((str(FRONTEND_DIST), "frontend/dist"))
+if VERSION_FILE.exists():
+    datas.append((str(VERSION_FILE), "."))
 
 binaries = []
 hiddenimports = [

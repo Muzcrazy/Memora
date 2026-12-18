@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build (e.g. v1.0.1)"
+        required: false
+        type: string
 
 jobs:
   build-macos:
@@ -19,6 +24,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Resolve and validate release version
+        id: version
+        env:
+          RAW_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          VER="$(python3 scripts/release_version.py --tag "${RAW_TAG}")"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "MEMORA_VERSION=${VER}" >> "$GITHUB_ENV"
       - name: Install Tesseract
         run: brew install tesseract
       - name: Setup backend venv & run tests
@@ -38,16 +51,27 @@ jobs:
         run: |
           chmod +x scripts/build-macos-app.sh
           ./scripts/build-macos-app.sh
+      - name: Package Chrome Extension
+        run: |
+          chmod +x scripts/package-chrome-extension.sh
+          ./scripts/package-chrome-extension.sh
       - name: Upload macOS DMG artifact
         uses: actions/upload-artifact@v4
         with:
           name: Memora-macOS-DMG
-          path: dist/Memora-*.dmg
-      - name: Attach DMG to GitHub Release
+          path: dist/Memora-${{ steps.version.outputs.version }}-macOS.dmg
+      - name: Upload Chrome Extension artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Memora-Chrome-Extension
+          path: dist/Memora-Chrome-Extension-${{ steps.version.outputs.version }}.zip
+      - name: Attach macOS DMG and Chrome Extension to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          files: dist/Memora-*.dmg
+          files: |
+            dist/Memora-${{ steps.version.outputs.version }}-macOS.dmg
+            dist/Memora-Chrome-Extension-${{ steps.version.outputs.version }}.zip
           fail_on_unmatched_files: true

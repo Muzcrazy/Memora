@@ -216,6 +216,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
             }
 
             let proc = Process()
+            var env = ProcessInfo.processInfo.environment
+            if env["MEMORA_APP_VERSION"] == nil,
+               let bundleVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+               !bundleVersion.isEmpty {
+                env["MEMORA_APP_VERSION"] = bundleVersion
+            }
+            proc.environment = env
             if let resPath = Bundle.main.resourcePath,
                FileManager.default.fileExists(atPath: resPath + "/memora-backend/memora-backend") {
                 let exePath = resPath + "/memora-backend/memora-backend"

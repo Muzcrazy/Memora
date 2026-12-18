@@ -30,11 +30,28 @@ def default_shared_import_dir() -> Path:
     return Path("/Users/Shared/MemoraImports")
 
 
+def default_app_version() -> str:
+    env_ver = os.environ.get("MEMORA_APP_VERSION", "").strip()
+    if env_ver:
+        return env_ver
+    candidates = []
+    if getattr(sys, "frozen", False):
+        bundle_root = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+        candidates.append(bundle_root / "VERSION")
+    candidates.append(Path(__file__).resolve().parent.parent / "VERSION")
+    for candidate in candidates:
+        if candidate.is_file():
+            text = candidate.read_text(encoding="utf-8").strip()
+            if text:
+                return text
+    return "1.0.0-dev"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="MEMORA_", extra="ignore")
 
     app_name: str = "Memora"
-    app_version: str = "1.0.0"
+    app_version: str = default_app_version()
     host: str = "127.0.0.1"
     port: int = 8742
     api_token: str = ""

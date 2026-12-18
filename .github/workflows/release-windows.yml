@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build (e.g. v1.0.1)"
+        required: false
+        type: string
 
 jobs:
   build-windows:
@@ -19,6 +24,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Resolve and validate release version
+        id: version
+        shell: pwsh
+        env:
+          RAW_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          $ver = python scripts/release_version.py --tag $env:RAW_TAG
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($ver)) { exit 1 }
+          $ver = $ver.Trim()
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "MEMORA_VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Install backend dependencies & run pytest
         working-directory: backend
         run: |
@@ -33,44 +49,53 @@ jobs:
           npm run build
       - name: Build standalone Windows backend with PyInstaller
         working-directory: backend
-        run: pyinstaller --noconfirm --clean memora_backend.spec
+        shell: pwsh
+        run: |
+          Set-Content -Path "VERSION" -Value $env:MEMORA_VERSION -NoNewline -Encoding utf8
+          try {
+            pyinstaller --noconfirm --clean memora_backend.spec
+          } finally {
+            Remove-Item -Path "VERSION" -Force -ErrorAction SilentlyContinue
+          }
       - name: Smoke test standalone Windows backend executable
         shell: pwsh
         run: |
           $tmpData = Join-Path $env:TEMP "memora_win_smoke"
           New-Item -ItemType Directory -Force -Path $tmpData | Out-Null
           $env:MEMORA_DATA_DIR = $tmpData
+          $env:MEMORA_APP_VERSION = $env:MEMORA_VERSION
           $proc = Start-Process -FilePath "backend\dist\memora-backend\memora-backend.exe" -PassThru -WindowStyle Hidden
           try {
             $ok = $false
             for ($i = 0; $i -lt 40; $i++) {
               try {
                 $r = Invoke-RestMethod -Uri "http://127.0.0.1:8742/api/health" -TimeoutSec 2
-                if ($r.status -eq "ok") { $ok = $true; break }
+                if ($r.status -eq "ok" -and $r.version -eq $env:MEMORA_VERSION) { $ok = $true; break }
               } catch { Start-Sleep -Milliseconds 250 }
             }
-            if (-not $ok) { throw "Windows backend failed health check" }
+            if (-not $ok) { throw "Windows backend failed health/version check" }
             $cap = Invoke-RestMethod -Uri "http://127.0.0.1:8742/api/resources/capture" -Method Post -ContentType "application/json" -Body '{"url":"https://example.com/win-smoke","note":"Windows smoke test","tags":["windows"]}'
             if (-not $cap.item.id) { throw "Capture failed on Windows backend" }
           } finally {
             Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
             Remove-Item -Recurse -Force $tmpData -ErrorAction SilentlyContinue
           }
-      - name: Build Windows NSIS Installer (Memora-Setup-1.0.0.exe)
+      - name: Build Windows NSIS Installer
         working-directory: desktop-windows
         run: |
           npm install
+          npm version "${{ steps.version.outputs.version }}" --no-git-tag-version --allow-same-version
           npm run dist:win
       - name: Upload Windows Installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: Memora-Windows-Installer
-          path: dist/Memora-Setup-*.exe
+          path: dist/Memora-Setup-${{ steps.version.outputs.version }}.exe
       - name: Attach Windows Installer to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          files: dist/Memora-Setup-*.exe
+          files: dist/Memora-Setup-${{ steps.version.outputs.version }}.exe
           fail_on_unmatched_files: true

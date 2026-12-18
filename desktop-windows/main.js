@@ -58,6 +58,10 @@ async function ensureBackendRunning() {
   const logStream = fs.createWriteStream(path.join(getLogDir(), 'memora-backend.log'), { flags: 'a' });
   backendProc = spawn(exePath, [], {
     cwd: path.dirname(exePath),
+    env: {
+      ...process.env,
+      MEMORA_APP_VERSION: process.env.MEMORA_APP_VERSION || app.getVersion(),
+    },
     windowsHide: true,
     stdio: ['ignore', 'pipe', 'pipe'],
   });

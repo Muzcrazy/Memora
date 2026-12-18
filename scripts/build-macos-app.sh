@@ -3,6 +3,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+if [[ -z "${MEMORA_VERSION:-}" ]]; then
+  echo "ERROR: MEMORA_VERSION environment variable is required (e.g. MEMORA_VERSION=1.0.1)." >&2
+  exit 1
+fi
+MEMORA_VERSION="$(python3 "${PROJECT_ROOT}/scripts/release_version.py" --validate "${MEMORA_VERSION}")"
+
 DIST_DIR="${PROJECT_ROOT}/dist"
 APP_DIR="${DIST_DIR}/Memora.app"
 CONTENTS="${APP_DIR}/Contents"
@@ -52,9 +59,9 @@ cat > "${CONTENTS}/Info.plist" <<EOF
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
-  <string>1.0.0</string>
+  <string>${MEMORA_VERSION}</string>
   <key>CFBundleVersion</key>
-  <string>1.0.0</string>
+  <string>${MEMORA_VERSION}</string>
   <key>LSMinimumSystemVersion</key>
   <string>13.0</string>
   <key>NSHighResolutionCapable</key>
@@ -73,8 +80,17 @@ EOF
 swiftc -O -module-cache-path /tmp/swift_module_cache "${PROJECT_ROOT}/macos/MemoraApp.swift" -framework AppKit -framework WebKit -o "${MACOS_DIR}/Memora"
 
 # Build standalone portable PyInstaller backend (no hardcoded venv/workspace paths)
+VERSION_FILE="${PROJECT_ROOT}/backend/VERSION"
+cleanup_version_file() {
+  rm -f "${VERSION_FILE}"
+}
+trap cleanup_version_file EXIT
+printf '%s\n' "${MEMORA_VERSION}" > "${VERSION_FILE}"
+
 cd "${PROJECT_ROOT}/backend"
 "${PROJECT_ROOT}/backend/.venv/bin/pyinstaller" --noconfirm --clean "${PROJECT_ROOT}/backend/memora_backend.spec"
+cleanup_version_file
+trap - EXIT
 
 # Embed standalone memora-backend inside Contents/Resources
 rm -rf "${RES_DIR}/memora-backend" "${RES_DIR}/frontend" "${RES_DIR}/backend"
@@ -87,9 +103,9 @@ mkdir -p "${DMG_STAGE}"
 cp -a "${APP_DIR}" "${DMG_STAGE}/Memora.app"
 ln -s /Applications "${DMG_STAGE}/Applications"
 
-DMG_PATH="${DIST_DIR}/Memora-1.0.0-macOS.dmg"
+DMG_PATH="${DIST_DIR}/Memora-${MEMORA_VERSION}-macOS.dmg"
 rm -f "${DMG_PATH}"
-hdiutil create -volname "Memora 1.0.0" -srcfolder "${DMG_STAGE}" -ov -format UDZO "${DMG_PATH}" >/dev/null
+hdiutil create -volname "Memora ${MEMORA_VERSION}" -srcfolder "${DMG_STAGE}" -ov -format UDZO "${DMG_PATH}" >/dev/null
 rm -rf "${DMG_STAGE}"
 
 echo "Built ${APP_DIR} and ${DMG_PATH}"
