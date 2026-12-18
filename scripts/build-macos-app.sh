@@ -72,9 +72,26 @@ EOF
 
 swiftc -O -module-cache-path /tmp/swift_module_cache "${PROJECT_ROOT}/macos/MemoraApp.swift" -framework AppKit -framework WebKit -o "${MACOS_DIR}/Memora"
 
-# Create macOS DMG installer package
+# Embed frontend/dist and self-contained backend inside Contents/Resources
+mkdir -p "${RES_DIR}/frontend" "${RES_DIR}/backend"
+rm -rf "${RES_DIR}/frontend/dist" "${RES_DIR}/backend/app" "${RES_DIR}/backend/alembic" "${RES_DIR}/backend/.venv"
+cp -R "${PROJECT_ROOT}/frontend/dist" "${RES_DIR}/frontend/dist"
+cp -R "${PROJECT_ROOT}/backend/app" "${RES_DIR}/backend/app"
+cp -R "${PROJECT_ROOT}/backend/alembic" "${RES_DIR}/backend/alembic"
+cp "${PROJECT_ROOT}/backend/alembic.ini" "${RES_DIR}/backend/alembic.ini"
+cp "${PROJECT_ROOT}/backend/requirements.txt" "${RES_DIR}/backend/requirements.txt"
+cp -a "${PROJECT_ROOT}/backend/.venv" "${RES_DIR}/backend/.venv"
+
+# Create macOS DMG installer package with Applications symlink
+DMG_STAGE="${DIST_DIR}/dmg_stage"
+rm -rf "${DMG_STAGE}"
+mkdir -p "${DMG_STAGE}"
+cp -a "${APP_DIR}" "${DMG_STAGE}/Memora.app"
+ln -s /Applications "${DMG_STAGE}/Applications"
+
 DMG_PATH="${DIST_DIR}/Memora-1.0.0-macOS.dmg"
 rm -f "${DMG_PATH}"
-hdiutil create -volname "Memora 1.0.0" -srcfolder "${APP_DIR}" -ov -format UDZO "${DMG_PATH}" >/dev/null
+hdiutil create -volname "Memora 1.0.0" -srcfolder "${DMG_STAGE}" -ov -format UDZO "${DMG_PATH}" >/dev/null
+rm -rf "${DMG_STAGE}"
 
 echo "Built ${APP_DIR} and ${DMG_PATH}"

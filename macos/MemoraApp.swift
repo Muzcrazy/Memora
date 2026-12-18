@@ -197,6 +197,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         if let envHome = ProcessInfo.processInfo.environment["MEMORA_HOME"], !envHome.isEmpty {
             return envHome
         }
+        if let resPath = Bundle.main.resourcePath,
+           FileManager.default.fileExists(atPath: resPath + "/backend/.venv/bin/uvicorn") {
+            return resPath
+        }
         if let infoRoot = Bundle.main.object(forInfoDictionaryKey: "MemoraProjectRoot") as? String,
            FileManager.default.fileExists(atPath: infoRoot + "/backend/.venv/bin/uvicorn") {
             return infoRoot
