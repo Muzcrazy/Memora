@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Memora Extension Settings</title>
+    <link rel="stylesheet" href="popup.css" />
+    <style>
+      body { width: 460px; margin: 40px auto; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="brand">
+          <div class="logo">M</div>
+          <div>
+            <h1>Memora Extension Settings</h1>
+            <p class="subtitle">Connect Chrome to your local Memora vault</p>
+          </div>
+        </div>
+      </div>
+
+      <form id="options-form">
+        <label>Memora Server URL</label>
+        <input id="memora-url" type="url" required placeholder="http://127.0.0.1:8742" />
+
+        <label>Memora API Token (from Memora Settings)</label>
+        <input id="api-token" type="password" required placeholder="Paste API token..." />
+
+        <button type="submit" class="btn-primary">Save &amp; Verify Connection</button>
+      </form>
+
+      <div id="opt-status" class="status hidden"></div>
+    </div>
+    <script src="options.js"></script>
+  </body>
+</html>

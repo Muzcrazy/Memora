@@ -1,0 +1,38 @@
+# Python / Backend
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Frontend / Node
+frontend/node_modules/
+frontend/dist/
+node_modules/
+*.tsbuildinfo
+
+# Local Data, Databases, Vectors, Uploads, Logs & Secrets
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
+settings.json
+qdrant/
+thumbnails/
+files/
+backups/
+*.log
+
+# macOS
+.DS_Store
+*.dmg
+*.app/
+*.iconset/

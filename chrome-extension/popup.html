@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Save to Memora</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div class="brand">
+          <div class="logo">M</div>
+          <div>
+            <h1>Memora</h1>
+            <p class="subtitle">Local Internet Memory</p>
+          </div>
+        </div>
+        <button id="open-options" class="icon-btn" title="Extension Settings">⚙</button>
+      </header>
+
+      <div id="auth-warning" class="alert alert-warn hidden">
+        API token not configured. <a href="#" id="go-options">Set token in Options</a>
+      </div>
+
+      <div id="dup-warning" class="alert alert-warn hidden"></div>
+
+      <form id="capture-form">
+        <label>Page Title</label>
+        <input id="title" type="text" readonly />
+
+        <label>URL</label>
+        <input id="url" type="url" required />
+
+        <label>Personal Note &amp; Selected Text</label>
+        <textarea id="note" rows="4" placeholder="Why are you saving this?"></textarea>
+
+        <label>Tags (comma separated)</label>
+        <input id="tags" type="text" placeholder="ai, ui-inspiration, docs" />
+
+        <button id="save-btn" type="submit" class="btn-primary">Save to Memora</button>
+      </form>
+
+      <div id="status-box" class="status hidden"></div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>
