@@ -1,6 +1,12 @@
 # Memora — Your Personal Internet & Knowledge Memory
 
-A local-first personal knowledge management system that captures websites, repositories, videos, documents, images and code, and makes everything searchable through local AI.
+> **Capture anything. Recall why it mattered.**  
+> A local-first personal knowledge management system that captures websites, repositories, videos, documents, images and code, and makes everything searchable through local AI.
+
+[![Release v1.0.0](https://img.shields.io/badge/release-v1.0.0-D8A84F?style=flat-square)](https://github.com/Muzcrazy/Memora/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+
+![Memora Dashboard](docs/screenshots/dashboard.png)
 
 ---
 
@@ -24,7 +30,20 @@ Browser bookmarks, scattered screenshots, and downloaded PDFs quickly become uns
 
 ## 4. Screenshots
 
-> Note: Automated headless screenshot capture was blocked because Chrome remote debugging (`DevToolsActivePort`) was not enabled in the build environment. See [docs/screenshots/README.md](docs/screenshots/README.md) for details.
+### Light & Dark Themes
+| Obsidian Dark Dashboard | Alabaster Light Dashboard |
+|---|---|
+| ![Dashboard Dark](docs/screenshots/dashboard.png) | ![Dashboard Light](docs/screenshots/dashboard-light.png) |
+
+### Vault, Resource Details & File Import
+| My Vault | PDF & Resource Details | Add Files Modal |
+|---|---|---|
+| ![My Vault](docs/screenshots/vault.png) | ![Resource Details](docs/screenshots/resource-details.png) | ![Add Files](docs/screenshots/add-files.png) |
+
+### Memory AI, Global Assistant, Collections & Settings
+| Memory AI | Global AI Drawer (`Cmd+J`) | Collections | Settings |
+|---|---|---|---|
+| ![Memory AI](docs/screenshots/memory-ai.png) | ![Global Assistant](docs/screenshots/global-assistant.png) | ![Collections](docs/screenshots/collections.png) | ![Settings](docs/screenshots/settings.png) |
 
 ## 5. Technology Stack
 
@@ -60,8 +79,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full details.
 
 ## 8. Desktop Installation (macOS & Windows)
 
+- **GitHub Releases:** Download installers from [Memora Releases](https://github.com/Muzcrazy/Memora/releases).
 - **macOS (Apple Silicon):** Open `Memora-1.0.0-macOS.dmg` from the GitHub Release, drag `Memora.app` to `/Applications`, and launch it (or run `./scripts/install-launchagent.sh` for background login auto-start). See [docs/MACOS_INSTALLATION.md](docs/MACOS_INSTALLATION.md).
-- **Windows 10/11 (x64):** Run `Memora-Setup-1.0.0.exe` from the GitHub Release (built via `.github/workflows/release-windows.yml`). User data is stored in `%LOCALAPPDATA%\Memora\`. See [docs/WINDOWS_INSTALLATION.md](docs/WINDOWS_INSTALLATION.md).
+- **Windows 10/11 (x64):** Run `Memora-Setup-1.0.0.exe` from the GitHub Release (built via `.github/workflows/release-windows.yml`; Windows GUI testing on a physical Windows machine is pending). User data is stored in `%LOCALAPPDATA%\Memora\`. See [docs/WINDOWS_INSTALLATION.md](docs/WINDOWS_INSTALLATION.md).
 
 See [docs/INSTALLATION.md](docs/INSTALLATION.md) for source-development setup.
 

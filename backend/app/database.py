@@ -72,6 +72,16 @@ def ensure_fts5_table(db: Session) -> None:
     si_names = {r[1] for r in si_cols}
     if si_cols and "resource_type" not in si_names:
         db.execute(text("ALTER TABLE saved_items ADD COLUMN resource_type VARCHAR(32) NOT NULL DEFAULT 'url'"))
+    if si_cols:
+        db.execute(
+            text(
+                "UPDATE saved_items SET thumbnail_url = NULL "
+                "WHERE platform = 'github' AND ("
+                "thumbnail_url LIKE '%avatars.githubusercontent.com%' OR "
+                "thumbnail_url LIKE '%gravatar.com%' OR "
+                "thumbnail_url LIKE '%contrib.rocks%')"
+            )
+        )
 
     db.execute(
         text(

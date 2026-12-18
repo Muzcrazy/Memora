@@ -124,6 +124,8 @@ async def process_saved_item(item_id: str) -> None:
 
         if extraction.raw_title and (not item.title or item.title == item.url):
             item.title = extraction.raw_title[:500]
+        if item.platform == "github" and item.thumbnail_url and "avatars.githubusercontent.com" in item.thumbnail_url.lower():
+            item.thumbnail_url = None
         if extraction.thumbnail_bytes:
             t_dir = settings.resolved_thumbnails_dir()
             t_dir.mkdir(parents=True, exist_ok=True)

@@ -146,3 +146,28 @@ def test_shared_directory_inspect_and_import(client):
                 assert client.get(f"/api/files/{item_id}/download").status_code == 200
         finally:
             settings.shared_import_dir = orig_dir
+
+
+def test_stale_github_avatar_url_is_never_exposed_by_serializer():
+    from datetime import datetime, timezone
+    from app.models import SavedItem
+    from app.services.serializers import serialize_item_summary
+
+    now = datetime.now(timezone.utc)
+    item = SavedItem(
+        id="test-gh-id",
+        user_id="local",
+        url="https://github.com/org/repo",
+        normalized_url="https://github.com/org/repo",
+        title="org/repo",
+        platform="github",
+        category="code-repository",
+        thumbnail_url="https://avatars.githubusercontent.com/u/76811245?v=4",
+        processing_status="ready",
+        is_finished=False,
+        is_archived=False,
+        created_at=now,
+        updated_at=now,
+    )
+    out = serialize_item_summary(item)
+    assert out.thumbnail_url is None

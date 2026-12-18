@@ -1,8 +1,13 @@
-# Memora Screenshots
+# Memora UI Screenshots
 
-Live browser screenshots of the running UI (Dashboard, My Vault, Memory AI, Global AI Drawer, Add Files, PDF Preview, Collections, and Dark/Light themes) were not automatically captured during release preparation because Chrome remote debugging (`chrome://inspect/#remote-debugging` / `DevToolsActivePort`) was unavailable in the headless build environment.
+All screenshots in this directory were captured from an isolated, sanitized Memora v1.0.0 instance running on `127.0.0.1` (`1440x900`) with demonstration data only:
 
-To capture and add screenshots locally:
-1. Launch Memora (`http://127.0.0.1:8742`) in Chrome or `Memora.app`.
-2. Use an empty/demo vault (`MEMORA_DATA_DIR=/tmp/memora_demo`) so no personal notes, paths, or API tokens appear.
-3. Save sanitized PNG screenshots into `docs/screenshots/` and link them from `README.md`.
+- `dashboard.png` — Home Dashboard (Obsidian Dark theme)
+- `dashboard-light.png` — Home Dashboard (Alabaster Light theme)
+- `vault.png` — My Vault with search, type/extension filters, and GitHub README thumbnails
+- `resource-details.png` — Resource Details with PDF preview and extracted text
+- `memory-ai.png` — Memory AI conversational retrieval with source citations
+- `global-assistant.png` — Global AI Assistant drawer (`Cmd+J`)
+- `add-files.png` — Add Files modal (Upload / Drag & Drop, Mac Path, Shared Folder)
+- `collections.png` — Collections management view
+- `settings.png` — Settings, Ollama/Qdrant status, and masked API token

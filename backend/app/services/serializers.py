@@ -74,6 +74,12 @@ def serialize_item_summary(item: SavedItem) -> SavedItemSummaryOut:
             metadata=_safe_json_dict(fa.metadata_json),
             created_at=fa.created_at,
         )
+    thumb_url = item.thumbnail_url
+    if item.platform == "github" and thumb_url:
+        low_thumb = thumb_url.lower()
+        if any(bad in low_thumb for bad in ("avatars.githubusercontent.com", "gravatar.com", "contrib.rocks")):
+            thumb_url = None
+
     return SavedItemSummaryOut(
         id=item.id,
         url=item.url,
@@ -82,7 +88,7 @@ def serialize_item_summary(item: SavedItem) -> SavedItemSummaryOut:
         resource_type=getattr(item, "resource_type", "url") or "url",
         platform=item.platform,
         category=item.category,
-        thumbnail_url=item.thumbnail_url,
+        thumbnail_url=thumb_url,
         processing_status=item.processing_status,
         is_finished=item.is_finished,
         is_archived=item.is_archived,
