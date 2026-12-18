@@ -72,15 +72,13 @@ EOF
 
 swiftc -O -module-cache-path /tmp/swift_module_cache "${PROJECT_ROOT}/macos/MemoraApp.swift" -framework AppKit -framework WebKit -o "${MACOS_DIR}/Memora"
 
-# Embed frontend/dist and self-contained backend inside Contents/Resources
-mkdir -p "${RES_DIR}/frontend" "${RES_DIR}/backend"
-rm -rf "${RES_DIR}/frontend/dist" "${RES_DIR}/backend/app" "${RES_DIR}/backend/alembic" "${RES_DIR}/backend/.venv"
-cp -R "${PROJECT_ROOT}/frontend/dist" "${RES_DIR}/frontend/dist"
-cp -R "${PROJECT_ROOT}/backend/app" "${RES_DIR}/backend/app"
-cp -R "${PROJECT_ROOT}/backend/alembic" "${RES_DIR}/backend/alembic"
-cp "${PROJECT_ROOT}/backend/alembic.ini" "${RES_DIR}/backend/alembic.ini"
-cp "${PROJECT_ROOT}/backend/requirements.txt" "${RES_DIR}/backend/requirements.txt"
-cp -a "${PROJECT_ROOT}/backend/.venv" "${RES_DIR}/backend/.venv"
+# Build standalone portable PyInstaller backend (no hardcoded venv/workspace paths)
+cd "${PROJECT_ROOT}/backend"
+"${PROJECT_ROOT}/backend/.venv/bin/pyinstaller" --noconfirm --clean "${PROJECT_ROOT}/backend/memora_backend.spec"
+
+# Embed standalone memora-backend inside Contents/Resources
+rm -rf "${RES_DIR}/memora-backend" "${RES_DIR}/frontend" "${RES_DIR}/backend"
+cp -a "${PROJECT_ROOT}/backend/dist/memora-backend" "${RES_DIR}/memora-backend"
 
 # Create macOS DMG installer package with Applications symlink
 DMG_STAGE="${DIST_DIR}/dmg_stage"

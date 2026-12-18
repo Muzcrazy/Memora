@@ -1,0 +1,52 @@
+{
+  "name": "memora-desktop-windows",
+  "version": "1.0.0",
+  "description": "Memora — Local-first personal internet and file memory desktop application",
+  "main": "main.js",
+  "author": "Memora Contributors",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.memora.desktop",
+    "productName": "Memora",
+    "artifactName": "Memora-Setup-${version}.${ext}",
+    "directories": {
+      "output": "../dist"
+    },
+    "files": [
+      "main.js",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend/dist/memora-backend",
+        "to": "memora-backend"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Memora",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

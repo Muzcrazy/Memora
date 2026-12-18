@@ -1,0 +1,71 @@
+name: Release Windows
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install backend dependencies & run pytest
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pytest -v
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+      - name: Build standalone Windows backend with PyInstaller
+        working-directory: backend
+        run: pyinstaller --noconfirm --clean memora_backend.spec
+      - name: Smoke test standalone Windows backend executable
+        shell: pwsh
+        run: |
+          $tmpData = Join-Path $env:TEMP "memora_win_smoke"
+          New-Item -ItemType Directory -Force -Path $tmpData | Out-Null
+          $env:MEMORA_DATA_DIR = $tmpData
+          $proc = Start-Process -FilePath "backend\dist\memora-backend\memora-backend.exe" -PassThru -WindowStyle Hidden
+          try {
+            $ok = $false
+            for ($i = 0; $i -lt 40; $i++) {
+              try {
+                $r = Invoke-RestMethod -Uri "http://127.0.0.1:8742/api/health" -TimeoutSec 2
+                if ($r.status -eq "ok") { $ok = $true; break }
+              } catch { Start-Sleep -Milliseconds 250 }
+            }
+            if (-not $ok) { throw "Windows backend failed health check" }
+            $cap = Invoke-RestMethod -Uri "http://127.0.0.1:8742/api/resources/capture" -Method Post -ContentType "application/json" -Body '{"url":"https://example.com/win-smoke","note":"Windows smoke test","tags":["windows"]}'
+            if (-not $cap.item.id) { throw "Capture failed on Windows backend" }
+          } finally {
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+            Remove-Item -Recurse -Force $tmpData -ErrorAction SilentlyContinue
+          }
+      - name: Build Windows NSIS Installer (Memora-Setup-1.0.0.exe)
+        working-directory: desktop-windows
+        run: |
+          npm install
+          npm run dist:win
+      - name: Upload Windows Installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Memora-Windows-Installer
+          path: dist/Memora-Setup-*.exe
+      - name: Attach Windows Installer to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Memora-Setup-*.exe

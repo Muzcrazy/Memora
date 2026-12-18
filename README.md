@@ -58,12 +58,12 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full details.
 - **Tesseract OCR** (for scanned PDFs and image OCR): `brew install tesseract`
 - **Ollama** (optional, for local AI enrichment and embeddings): `brew install ollama`
 
-## 8. macOS Installation
+## 8. Desktop Installation (macOS & Windows)
 
-- **Prebuilt Desktop App:** Open `Memora-1.0.0-macOS.dmg` from the GitHub Release, drag `Memora.app` to `/Applications`, and launch it.
-- **Background Auto-Start (LaunchAgent):** Run `./scripts/install-launchagent.sh` to start Memora automatically on login at `http://127.0.0.1:8742`.
+- **macOS (Apple Silicon):** Open `Memora-1.0.0-macOS.dmg` from the GitHub Release, drag `Memora.app` to `/Applications`, and launch it (or run `./scripts/install-launchagent.sh` for background login auto-start). See [docs/MACOS_INSTALLATION.md](docs/MACOS_INSTALLATION.md).
+- **Windows 10/11 (x64):** Run `Memora-Setup-1.0.0.exe` from the GitHub Release (built via `.github/workflows/release-windows.yml`). User data is stored in `%LOCALAPPDATA%\Memora\`. See [docs/WINDOWS_INSTALLATION.md](docs/WINDOWS_INSTALLATION.md).
 
-See [docs/INSTALLATION.md](docs/INSTALLATION.md) for both source-development and prebuilt installation steps.
+See [docs/INSTALLATION.md](docs/INSTALLATION.md) for source-development setup.
 
 ## 9. Chrome Extension Installation
 

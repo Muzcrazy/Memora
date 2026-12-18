@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import os
 from pathlib import Path
+import sys
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -96,8 +98,20 @@ def verify_auth() -> dict:
     return {"authenticated": True, "app": settings.app_name, "version": settings.app_version}
 
 
+def _resolve_frontend_dist() -> Path:
+    env_dist = os.environ.get("MEMORA_FRONTEND_DIST")
+    if env_dist:
+        return Path(env_dist).expanduser().resolve()
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        cand = Path(meipass) / "frontend" / "dist"
+        if cand.exists():
+            return cand
+    return Path(__file__).resolve().parents[2] / "frontend" / "dist"
+
+
 # Serve built React PWA when frontend/dist exists (single local URL http://127.0.0.1:8742)
-FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+FRONTEND_DIST = _resolve_frontend_dist()
 if FRONTEND_DIST.exists():
     assets_dir = FRONTEND_DIST / "assets"
     if assets_dir.exists():

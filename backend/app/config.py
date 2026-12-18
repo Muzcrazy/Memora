@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import secrets
+import sys
 from pathlib import Path
 from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -12,9 +13,21 @@ def default_data_dir() -> Path:
     env_dir = os.environ.get("MEMORA_DATA_DIR")
     if env_dir:
         return Path(env_dir).expanduser().resolve()
-    if os.name == "posix" and os.uname().sysname == "Darwin":
+    if sys.platform == "darwin":
         return (Path.home() / "Library" / "Application Support" / "Memora").resolve()
+    if sys.platform == "win32" or os.name == "nt":
+        local_app_data = os.environ.get("LOCALAPPDATA")
+        if local_app_data:
+            return (Path(local_app_data) / "Memora").resolve()
+        return (Path.home() / "AppData" / "Local" / "Memora").resolve()
     return (Path.home() / ".memora").resolve()
+
+
+def default_shared_import_dir() -> Path:
+    if sys.platform == "win32" or os.name == "nt":
+        public_dir = os.environ.get("PUBLIC", str(Path.home()))
+        return (Path(public_dir) / "MemoraImports").resolve()
+    return Path("/Users/Shared/MemoraImports")
 
 
 class Settings(BaseSettings):
@@ -38,7 +51,7 @@ class Settings(BaseSettings):
     max_fetch_bytes: int = 2 * 1024 * 1024  # 2 MB
     max_redirects: int = 5
     max_upload_bytes: int = 50 * 1024 * 1024  # 50 MB
-    shared_import_dir: Path = Path("/Users/Shared/MemoraImports")
+    shared_import_dir: Path = default_shared_import_dir()
 
     def resolved_db_path(self) -> Path:
         if self.db_path is not None:
@@ -56,6 +69,12 @@ class Settings(BaseSettings):
 
     def resolved_thumbnails_dir(self) -> Path:
         return self.data_dir / "thumbnails"
+
+    def resolved_backups_dir(self) -> Path:
+        return self.data_dir / "backups"
+
+    def resolved_logs_dir(self) -> Path:
+        return self.data_dir / "logs"
 
 
 settings = Settings()

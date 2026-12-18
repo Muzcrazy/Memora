@@ -215,14 +215,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
                 return
             }
 
-            let root = self.resolveProjectRoot()
-            let backendDir = root + "/backend"
-            let uvicornPath = backendDir + "/.venv/bin/uvicorn"
-
             let proc = Process()
-            proc.executableURL = URL(fileURLWithPath: uvicornPath)
-            proc.arguments = ["app.main:app", "--host", "127.0.0.1", "--port", "8742"]
-            proc.currentDirectoryURL = URL(fileURLWithPath: backendDir)
+            if let resPath = Bundle.main.resourcePath,
+               FileManager.default.fileExists(atPath: resPath + "/memora-backend/memora-backend") {
+                let exePath = resPath + "/memora-backend/memora-backend"
+                proc.executableURL = URL(fileURLWithPath: exePath)
+                proc.arguments = []
+                proc.currentDirectoryURL = URL(fileURLWithPath: resPath + "/memora-backend")
+            } else {
+                let root = self.resolveProjectRoot()
+                let backendDir = root + "/backend"
+                let uvicornPath = backendDir + "/.venv/bin/uvicorn"
+                proc.executableURL = URL(fileURLWithPath: uvicornPath)
+                proc.arguments = ["app.main:app", "--host", "127.0.0.1", "--port", "8742"]
+                proc.currentDirectoryURL = URL(fileURLWithPath: backendDir)
+            }
 
             do {
                 try proc.run()
@@ -231,7 +238,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
                 DispatchQueue.main.async {
                     let alert = NSAlert()
                     alert.messageText = "Failed to start Memora backend"
-                    alert.informativeText = "Could not launch \(uvicornPath): \(error.localizedDescription)"
+                    alert.informativeText = "Could not launch Memora backend: \(error.localizedDescription)"
                     alert.runModal()
                 }
                 return
