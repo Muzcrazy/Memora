@@ -103,8 +103,24 @@ def test_backend_version_from_env_and_health_endpoint(client, monkeypatch):
     assert health.json()["version"] == "1.0.2"
 
 
+def _assert_macos_script_validates_version(build_script: Path) -> None:
+    content = build_script.read_text(encoding="utf-8")
+    assert 'if [[ -z "${MEMORA_VERSION:-}" ]]' in content
+    assert "MEMORA_VERSION environment variable is required" in content
+    assert "release_version.py" in content
+    assert "--validate" in content
+    assert "<string>${MEMORA_VERSION}</string>" in content
+    assert "Memora-${MEMORA_VERSION}-macOS.dmg" in content
+
+
 def test_macos_build_script_requires_valid_memora_version():
     build_script = REPO_ROOT / "scripts" / "build-macos-app.sh"
+    _assert_macos_script_validates_version(build_script)
+
+    if sys.platform == "win32":
+        # macOS packaging shell script is not executed on Windows runners.
+        return
+
     missing = subprocess.run(
         ["bash", str(build_script)],
         env={"PATH": "/usr/bin:/bin"},
